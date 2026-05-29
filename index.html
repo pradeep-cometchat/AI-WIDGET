@@ -76,13 +76,9 @@
         .bg-14 { background-color: #ffffff; } /* Support tab */
         .bg-15 { background-color: #ffffff; } /* Solid variant tab */
         .bg-16 { background-color: #ffffff; } /* Solid + icon-only tab */
-        .bg-17 { background-color: #ffffff; } /* Bottom Left */
-        .bg-18 { background-color: #ffffff; } /* Top Left */
-        .bg-19 { background-color: #ffffff; } /* Top Right */
-        .bg-20 { background-color: #ffffff; } /* Top Center */
         .bg-21 { background-color: #ffffff; } /* Spotlight */
         .bg-22 { background-color: #ffffff; } /* Sidebar */
-        .bg-23 { background-color: #ffffff; } /* Fullscreen */
+        .bg-24 { background-color: #ffffff; } /* Suggestion */
 
         /* ============================================
            HEADER & LAYOUT
@@ -1798,32 +1794,6 @@
            base / right-tab geometry rules.
            ============================================ */
 
-        /* --- Bottom Left (circle) --- */
-        .tab-content.ecom-tab.ecom-tab-right.place-bl .liquid-glass-wrapper {
-            left: 24px; right: auto;
-        }
-        .tab-content.ecom-tab.ecom-tab-right.place-bl .ai-sheet { left: 0; right: auto; }
-
-        /* --- Top Left (circle, sheet drops down) --- */
-        .tab-content.ecom-tab.ecom-tab-right.place-tl .liquid-glass-wrapper {
-            top: 24px; left: 24px; right: auto; bottom: auto;
-        }
-        .tab-content.ecom-tab.ecom-tab-right.place-tl .ai-sheet {
-            top: calc(100% + 14px); bottom: auto; left: 0; right: auto;
-        }
-
-        /* --- Top Right (circle, sheet drops down) --- */
-        .tab-content.ecom-tab.ecom-tab-right.place-tr .liquid-glass-wrapper {
-            top: 24px; right: 24px; left: auto; bottom: auto;
-        }
-        .tab-content.ecom-tab.ecom-tab-right.place-tr .ai-sheet {
-            top: calc(100% + 14px); bottom: auto; left: auto; right: 0;
-        }
-
-        /* --- Top Center (pill, sheet drops down) --- */
-        .tab-content.ecom-tab.place-tc .liquid-glass-wrapper { top: 24px; bottom: auto; }
-        .tab-content.ecom-tab.place-tc .ai-sheet { top: calc(100% + 14px); bottom: auto; }
-
         /* --- Spotlight (pill centered + dimmed backdrop) --- */
         .tab-content.ecom-tab.place-center .liquid-glass-wrapper {
             top: 42%; bottom: auto; left: 50%;
@@ -1861,14 +1831,385 @@
             border-radius: 0;
         }
 
-        /* --- Fullscreen (circle launcher → viewport takeover) --- */
-        .tab-content.ecom-tab.ecom-tab-right.place-fullscreen .ai-sheet,
-        .tab-content.ecom-tab.ecom-tab-right.place-fullscreen .ai-sheet:not(.chatting),
-        .tab-content.ecom-tab.ecom-tab-right.place-fullscreen .ai-sheet.chatting {
+        /* --- Suggestion (right-side circle + persistent stacked chip suggestions) ---
+           A small vertical column of 3 chips sits just above the launcher,
+           one chip per row. Visible from the start. When the sheet is open
+           the column fades out so it doesn't compete with the in-sheet chips.
+           ============================================ */
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .suggestion-stack {
             position: fixed;
-            inset: 0; top: 0; right: 0; bottom: 0; left: 0;
-            width: 100vw; height: 100vh; max-height: 100vh;
-            border-radius: 0;
+            right: 24px;
+            bottom: calc(24px + 56px + 14px); /* sits just above the launcher */
+            z-index: 5;
+            display: flex;
+            flex-direction: column-reverse; /* first child = bottom-most */
+            align-items: flex-end;
+            gap: 8px;
+            transition: opacity 0.25s ease;
+        }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .suggestion-stack .ai-chip {
+            white-space: nowrap;
+            animation: suggestionChipIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+            /* Borrow the Middle tab's ai-chip recipe so the chips read as
+               crisp white frosted pills regardless of the host backdrop —
+               the right-tab default is too transparent for a light page. */
+            padding: 10px 16px;
+            font-size: 0.88rem;
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.92),
+                rgba(255, 255, 255, 0.70));
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            box-shadow:
+                inset 0 0.5px 0 rgba(255, 255, 255, 1),
+                inset 0 0 0 0.5px rgba(255, 255, 255, 0.75),
+                0 6px 18px rgba(0, 0, 0, 0.14),
+                0 1px 4px rgba(0, 0, 0, 0.08);
+            color: rgba(0, 0, 0, 0.82);
+        }
+        /* No hover styling on the outside stack — they're meant to read as
+           static suggestions, not interactive UI. The :active scale is
+           still applied for tactile feedback on click. Reset both the
+           generic .ai-chip and the right-tab .ai-chip hover recipes that
+           would otherwise reach in. */
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .suggestion-stack .ai-chip:hover {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.92),
+                rgba(255, 255, 255, 0.70));
+            box-shadow:
+                inset 0 0.5px 0 rgba(255, 255, 255, 1),
+                inset 0 0 0 0.5px rgba(255, 255, 255, 0.75),
+                0 6px 18px rgba(0, 0, 0, 0.14),
+                0 1px 4px rgba(0, 0, 0, 0.08);
+            transform: none;
+        }
+        /* Stagger the entrance so chips drop in one after the other. */
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .suggestion-stack .ai-chip:nth-child(1) { animation-delay: 0.00s; }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .suggestion-stack .ai-chip:nth-child(2) { animation-delay: 0.07s; }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .suggestion-stack .ai-chip:nth-child(3) { animation-delay: 0.14s; }
+        @keyframes suggestionChipIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        /* Hide the column while the sheet is open or chatting. */
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion:has(.liquid-glass-wrapper.exp-active) .suggestion-stack,
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion:has(.liquid-glass-wrapper.has-chat) .suggestion-stack {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Apple Intelligence style halo around the launcher.
+           A slim, blurred multicolor ring drifts slowly around the
+           icon. Coral/orange, magenta, violet, and electric blue carry
+           the rotation; a radial mask carves it into a soft thin donut
+           so the icon stays clean inside. Reads on light + dark hosts. */
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .liquid-glass-wrapper {
+            /* Replace the global box-shadow pulse with one that uses the
+               same warm/cool pair as the ring stops. */
+            animation: suggestionHalo 6s ease-in-out infinite;
+        }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .liquid-glass-wrapper::before {
+            content: '';
+            position: absolute;
+            inset: -6px; /* halo extends ~6px past the 56px circle */
+            border-radius: 50%;
+            background: conic-gradient(
+                from 0deg,
+                #ff7a4d  0deg,    /* coral / sunset orange */
+                #ff4f8a  55deg,   /* hot pink */
+                #c84cff 120deg,   /* vivid purple */
+                #6a51ff 180deg,   /* deep indigo */
+                #2fb3ff 240deg,   /* electric blue */
+                #6a51ff 300deg,
+                #ff7a4d 360deg
+            );
+            filter: blur(4px); /* gentle softening */
+            opacity: 0.78;
+            /* Carve into a very thin soft donut. The narrow band makes
+               the rotating color stops obvious as they sweep around. */
+            -webkit-mask: radial-gradient(circle at 50% 50%,
+                transparent 64%,
+                rgba(0, 0, 0, 0.6) 70%,
+                #000 76%,
+                #000 86%,
+                transparent 96%);
+                    mask: radial-gradient(circle at 50% 50%,
+                transparent 64%,
+                rgba(0, 0, 0, 0.6) 70%,
+                #000 76%,
+                #000 86%,
+                transparent 96%);
+            animation: suggestionRingSpin 5s linear infinite;
+            pointer-events: none;
+            z-index: 1;
+            transition: opacity 0.3s ease;
+        }
+        /* Dark host: keep the same softness; just lift opacity slightly. */
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .liquid-glass-wrapper.widget-dark::before {
+            opacity: 0.85;
+        }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .liquid-glass-wrapper.widget-dark {
+            animation: suggestionHaloDark 6s ease-in-out infinite;
+        }
+        @keyframes suggestionRingSpin {
+            to { transform: rotate(360deg); }
+        }
+        /* Outer breathe — light host. Subtle coral + indigo glow lobes. */
+        @keyframes suggestionHalo {
+            0%, 100% {
+                box-shadow:
+                    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+                    inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+                    0 6px 18px rgba(0, 0, 0, 0.18),
+                    0 0 16px 2px rgba(106, 81, 255, 0.20),
+                    0 0 26px 6px rgba(255, 122, 77, 0.14);
+            }
+            50% {
+                box-shadow:
+                    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+                    inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+                    0 8px 22px rgba(0, 0, 0, 0.22),
+                    0 0 22px 4px rgba(47, 179, 255, 0.20),
+                    0 0 32px 10px rgba(255, 79, 138, 0.18);
+            }
+        }
+        /* Outer breathe — dark host. Slightly brighter glow lobes so the
+           breathe is visible against the dark wrapper but still soft. */
+        @keyframes suggestionHaloDark {
+            0%, 100% {
+                box-shadow:
+                    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+                    inset 0 -1px 0 rgba(0, 0, 0, 0.30),
+                    0 6px 18px rgba(0, 0, 0, 0.55),
+                    0 0 20px 4px rgba(106, 81, 255, 0.32),
+                    0 0 32px 10px rgba(255, 122, 77, 0.22);
+            }
+            50% {
+                box-shadow:
+                    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+                    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+                    0 8px 22px rgba(0, 0, 0, 0.60),
+                    0 0 28px 8px rgba(47, 179, 255, 0.32),
+                    0 0 40px 14px rgba(255, 79, 138, 0.28);
+            }
+        }
+        /* Fade the ring once the sheet opens so the chat reads as the
+           focal element. */
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .liquid-glass-wrapper.exp-active::before,
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .liquid-glass-wrapper.has-chat::before {
+            opacity: 0;
+        }
+
+        /* Suggestion tab: roomier sheet from the start.
+           Initial size matches the previous "expanded" footprint so the
+           chat has breathing room as soon as it opens. The expand toggle
+           grows the height dynamically until it almost reaches the
+           top-right host-switch toggle (with a small comfort gap). */
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .ai-sheet,
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .ai-sheet.chatting {
+            width: min(96vw, 480px);
+            height: min(82vh, 660px);
+        }
+        /* Expanded: grow the sheet upward, capped just below the host-switch.
+              Math: 100vh
+                  − 94px (24 launcher margin + 56 launcher + 14 sheet gap)
+                  − 64px (14 switch top + ~34 switch height + 16 comfort gap)
+                  ≈ 100vh − 158px. */
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .ai-sheet.expanded,
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .ai-sheet.chatting.expanded {
+            width: min(96vw, 560px);
+            height: calc(100vh - 160px);
+            max-height: calc(100vh - 160px);
+        }
+
+        /* Quick replies (in-sheet) — a horizontal row of small chips that
+           sits just above the input bar after each AI reply. Hidden by
+           default; populated dynamically by JS in pushChat. */
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .quick-replies {
+            display: none;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 8px 4px 0;
+        }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .quick-replies:not(:empty) {
+            display: flex;
+        }
+        /* Initial state (before any chat has started) shows the original
+           suggestion chips — never overlap them with quick-replies even
+           if a previous turn left chips in the DOM. */
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .ai-sheet:not(.chatting) .quick-replies {
+            display: none !important;
+        }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .quick-reply {
+            border: none;
+            cursor: pointer;
+            font: inherit;
+            white-space: nowrap;
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.92),
+                rgba(255, 255, 255, 0.70));
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            box-shadow:
+                inset 0 0.5px 0 rgba(255, 255, 255, 1),
+                inset 0 0 0 0.5px rgba(0, 0, 0, 0.08),
+                0 4px 10px rgba(0, 0, 0, 0.08);
+            color: rgba(0, 0, 0, 0.82);
+            animation: quickReplyIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .quick-reply:hover {
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 1),
+                rgba(255, 255, 255, 0.84));
+            box-shadow:
+                inset 0 0.5px 0 rgba(255, 255, 255, 1),
+                inset 0 0 0 0.5px rgba(0, 0, 0, 0.12),
+                0 6px 14px rgba(0, 0, 0, 0.12);
+        }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .quick-reply:active { transform: scale(0.97); }
+        @keyframes quickReplyIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        /* Dark wrapper variant — keep parity with the sheet's dark recipe */
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .liquid-glass-wrapper.widget-dark .quick-reply {
+            background: rgba(255, 255, 255, 0.10);
+            color: rgba(255, 255, 255, 0.92);
+            box-shadow:
+                inset 0 0 0 0.5px rgba(255, 255, 255, 0.18),
+                0 4px 10px rgba(0, 0, 0, 0.30);
+        }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .liquid-glass-wrapper.widget-dark .quick-reply:hover {
+            background: rgba(255, 255, 255, 0.16);
+        }
+
+        /* Restart icon — hidden by default; revealed only after a
+           conversation has started (.has-chat on the wrapper). Sits in
+           the existing header actions row alongside expand + close. */
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .ai-restart {
+            display: none;
+        }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .liquid-glass-wrapper.has-chat .ai-restart {
+            display: inline-flex;
+        }
+
+        /* Restart confirmation overlay — covers the chat area inside the
+           sheet (not the whole viewport) so it feels contained. The
+           wrapper is positioned, so absolute positioning anchors here. */
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .restart-confirm {
+            position: absolute;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border-radius: inherit;
+            background: rgba(0, 0, 0, 0.32);
+            backdrop-filter: blur(8px) saturate(160%);
+            -webkit-backdrop-filter: blur(8px) saturate(160%);
+            z-index: 20;
+            animation: restartConfirmIn 0.18s ease both;
+        }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .restart-confirm[data-open] {
+            display: flex;
+        }
+        @keyframes restartConfirmIn {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .restart-confirm-card {
+            min-width: 240px;
+            max-width: 86%;
+            padding: 18px 18px 14px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow:
+                inset 0 0.5px 0 rgba(255, 255, 255, 1),
+                0 12px 36px rgba(0, 0, 0, 0.22),
+                0 2px 8px rgba(0, 0, 0, 0.10);
+            text-align: center;
+            transform: translateY(4px);
+            animation: restartConfirmCardIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+        }
+        @keyframes restartConfirmCardIn {
+            from { opacity: 0; transform: translateY(8px) scale(0.96); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .restart-confirm-title {
+            margin: 0 0 6px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: rgba(0, 0, 0, 0.92);
+        }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .restart-confirm-body {
+            margin: 0 0 14px;
+            font-size: 0.82rem;
+            line-height: 1.4;
+            color: rgba(0, 0, 0, 0.62);
+        }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .restart-confirm-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .restart-confirm-btn {
+            border: none;
+            cursor: pointer;
+            font: inherit;
+            padding: 8px 18px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: background 0.18s ease, transform 0.12s ease;
+        }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .restart-confirm-no {
+            background: rgba(0, 0, 0, 0.06);
+            color: rgba(0, 0, 0, 0.78);
+        }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .restart-confirm-no:hover {
+            background: rgba(0, 0, 0, 0.10);
+        }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .restart-confirm-yes {
+            background: #2c2c2e;
+            color: rgba(255, 255, 255, 0.98);
+        }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .restart-confirm-yes:hover {
+            background: #1f1f21;
+        }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .restart-confirm-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* Dark wrapper variant — match the wrapper's dark surface */
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .liquid-glass-wrapper.widget-dark .restart-confirm-card {
+            background: rgba(36, 38, 46, 0.96);
+            box-shadow:
+                inset 0 0.5px 0 rgba(255, 255, 255, 0.10),
+                0 12px 36px rgba(0, 0, 0, 0.55);
+        }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .liquid-glass-wrapper.widget-dark .restart-confirm-title {
+            color: rgba(255, 255, 255, 0.95);
+        }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .liquid-glass-wrapper.widget-dark .restart-confirm-body {
+            color: rgba(255, 255, 255, 0.65);
+        }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .liquid-glass-wrapper.widget-dark .restart-confirm-no {
+            background: rgba(255, 255, 255, 0.10);
+            color: rgba(255, 255, 255, 0.85);
+        }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .liquid-glass-wrapper.widget-dark .restart-confirm-no:hover {
+            background: rgba(255, 255, 255, 0.16);
+        }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .liquid-glass-wrapper.widget-dark .restart-confirm-yes {
+            background: #f2f2f5;
+            color: #1c1d22;
+        }
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion .liquid-glass-wrapper.widget-dark .restart-confirm-yes:hover {
+            background: #ffffff;
         }
 
     </style>
@@ -1882,13 +2223,9 @@
     <div class="bg-layer bg-14"></div>
     <div class="bg-layer bg-15"></div>
     <div class="bg-layer bg-16"></div>
-    <div class="bg-layer bg-17"></div>
-    <div class="bg-layer bg-18"></div>
-    <div class="bg-layer bg-19"></div>
-    <div class="bg-layer bg-20"></div>
     <div class="bg-layer bg-21"></div>
     <div class="bg-layer bg-22"></div>
-    <div class="bg-layer bg-23"></div>
+    <div class="bg-layer bg-24"></div>
 
     <!-- HEADER + TABS -->
     <div class="header">
@@ -1900,13 +2237,9 @@
             <button class="tab" data-tab="14">Support</button>
             <button class="tab" data-tab="15">Solid</button>
             <button class="tab" data-tab="16">Solid Icon</button>
-            <button class="tab" data-tab="17">Bottom Left</button>
-            <button class="tab" data-tab="18">Top Left</button>
-            <button class="tab" data-tab="19">Top Right</button>
-            <button class="tab" data-tab="20">Top Center</button>
             <button class="tab" data-tab="21">Spotlight</button>
             <button class="tab" data-tab="22">Sidebar</button>
-            <button class="tab" data-tab="23">Fullscreen</button>
+            <button class="tab" data-tab="24">Suggestion</button>
         </div>
     </div>
 
@@ -2369,395 +2702,6 @@
             </div>
         </div>
 
-        <!-- TAB 17: Bottom Left — circle, bottom-left -->
-<div class="tab-content ecom-tab ecom-tab-right place-bl" data-tab="17">
-            <iframe class="ecom-frame" src="https://www.vegnonveg.com/" title="VegNonVeg Home" loading="eager"></iframe>
-            <button class="host-switch" type="button" data-host="light" aria-label="Switch host">
-                <span class="dot"></span>
-                <span class="host-switch-label">Light host</span>
-                <span aria-hidden="true">⇄</span>
-            </button>
-            <div class="liquid-glass-wrapper search-bar-v0">
-                <div class="liquid-glass-effect"></div>
-                <div class="liquid-glass-tint"></div>
-                <div class="liquid-glass-shine"></div>
-
-                <!-- Search icon shown inside the resting circle -->
-                <div class="search-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="7"/>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                    </svg>
-                </div>
-
-                <div class="ai-sheet">
-                    <div class="ai-header">
-                        <div class="ai-logo" aria-label="AI">
-                            <svg viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M12 1.5l1.7 6.3 6.3 1.7-6.3 1.7-1.7 6.3-1.7-6.3-6.3-1.7 6.3-1.7z"/>
-                            </svg>
-                        </div>
-                        <div class="ai-header-actions">
-                            <button class="ai-header-btn ai-expand" aria-label="Toggle size">
-                                <svg class="ai-expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="14 4 20 4 20 10"/>
-                                    <polyline points="10 20 4 20 4 14"/>
-                                    <line x1="14" y1="10" x2="20" y2="4"/>
-                                    <line x1="10" y1="14" x2="4" y2="20"/>
-                                </svg>
-                                <svg class="ai-collapse-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="14 4 14 10 20 10"/>
-                                    <polyline points="10 20 10 14 4 14"/>
-                                    <line x1="14" y1="10" x2="20" y2="4"/>
-                                    <line x1="10" y1="14" x2="4" y2="20"/>
-                                </svg>
-                            </button>
-                            <button class="ai-header-btn ai-close" aria-label="Close">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                                    <line x1="6" y1="6" x2="18" y2="18"/>
-                                    <line x1="18" y1="6" x2="6" y2="18"/>
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="ai-chips">
-                        <button class="ai-chip">What can you do?</button>
-                        <button class="ai-chip">Explain a concept</button>
-                        <button class="ai-chip">Help me brainstorm</button>
-                    </div>
-                    <div class="ai-chat"></div>
-
-                    <!-- Input row lives INSIDE the sheet for this tab.
-                         JS continues to query input.placeholder + .icon.send
-                         via wrapper.querySelector — those still resolve here
-                         because they're descendants of the wrapper. -->
-                    <div class="sheet-input-row">
-                        <!-- Voice-waves chip — floats above this input row when recording. -->
-                        <div class="voice-waves" aria-hidden="true">
-                            <span></span><span></span><span></span><span></span><span></span>
-                        </div>
-                        <div class="search-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="11" cy="11" r="7"/>
-                                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                            </svg>
-                        </div>
-                        <input class="placeholder" type="text" placeholder="Ask anything...">
-                        <div class="right-icons">
-                            <button class="icon" aria-label="Add">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                                    <line x1="12" y1="5" x2="12" y2="19"/>
-                                    <line x1="5" y1="12" x2="19" y2="12"/>
-                                </svg>
-                            </button>
-                            <button class="icon" aria-label="Voice">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="9" y="3" width="6" height="12" rx="3"/>
-                                    <path d="M5 11a7 7 0 0 0 14 0"/>
-                                    <line x1="12" y1="19" x2="12" y2="22"/>
-                                </svg>
-                            </button>
-                            <button class="icon send disabled" aria-label="Send" disabled>
-                                <svg viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M3.4 20.4l17.45-7.48c.81-.35.81-1.49 0-1.84L3.4 3.6c-.66-.29-1.39.2-1.39.91L2 9.12c0 .5.37.93.87.99L17 12L2.87 13.88c-.5.07-.87.5-.87 1L2.01 19.5c0 .71.73 1.2 1.39.9z"/>
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- TAB 18: Top Left — circle, sheet drops down -->
-<div class="tab-content ecom-tab ecom-tab-right place-tl" data-tab="18">
-            <iframe class="ecom-frame" src="https://www.vegnonveg.com/" title="VegNonVeg Home" loading="eager"></iframe>
-            <button class="host-switch" type="button" data-host="light" aria-label="Switch host">
-                <span class="dot"></span>
-                <span class="host-switch-label">Light host</span>
-                <span aria-hidden="true">⇄</span>
-            </button>
-            <div class="liquid-glass-wrapper search-bar-v0">
-                <div class="liquid-glass-effect"></div>
-                <div class="liquid-glass-tint"></div>
-                <div class="liquid-glass-shine"></div>
-
-                <!-- Search icon shown inside the resting circle -->
-                <div class="search-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="7"/>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                    </svg>
-                </div>
-
-                <div class="ai-sheet">
-                    <div class="ai-header">
-                        <div class="ai-logo" aria-label="AI">
-                            <svg viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M12 1.5l1.7 6.3 6.3 1.7-6.3 1.7-1.7 6.3-1.7-6.3-6.3-1.7 6.3-1.7z"/>
-                            </svg>
-                        </div>
-                        <div class="ai-header-actions">
-                            <button class="ai-header-btn ai-expand" aria-label="Toggle size">
-                                <svg class="ai-expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="14 4 20 4 20 10"/>
-                                    <polyline points="10 20 4 20 4 14"/>
-                                    <line x1="14" y1="10" x2="20" y2="4"/>
-                                    <line x1="10" y1="14" x2="4" y2="20"/>
-                                </svg>
-                                <svg class="ai-collapse-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="14 4 14 10 20 10"/>
-                                    <polyline points="10 20 10 14 4 14"/>
-                                    <line x1="14" y1="10" x2="20" y2="4"/>
-                                    <line x1="10" y1="14" x2="4" y2="20"/>
-                                </svg>
-                            </button>
-                            <button class="ai-header-btn ai-close" aria-label="Close">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                                    <line x1="6" y1="6" x2="18" y2="18"/>
-                                    <line x1="18" y1="6" x2="6" y2="18"/>
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="ai-chips">
-                        <button class="ai-chip">What can you do?</button>
-                        <button class="ai-chip">Explain a concept</button>
-                        <button class="ai-chip">Help me brainstorm</button>
-                    </div>
-                    <div class="ai-chat"></div>
-
-                    <!-- Input row lives INSIDE the sheet for this tab.
-                         JS continues to query input.placeholder + .icon.send
-                         via wrapper.querySelector — those still resolve here
-                         because they're descendants of the wrapper. -->
-                    <div class="sheet-input-row">
-                        <!-- Voice-waves chip — floats above this input row when recording. -->
-                        <div class="voice-waves" aria-hidden="true">
-                            <span></span><span></span><span></span><span></span><span></span>
-                        </div>
-                        <div class="search-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="11" cy="11" r="7"/>
-                                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                            </svg>
-                        </div>
-                        <input class="placeholder" type="text" placeholder="Ask anything...">
-                        <div class="right-icons">
-                            <button class="icon" aria-label="Add">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                                    <line x1="12" y1="5" x2="12" y2="19"/>
-                                    <line x1="5" y1="12" x2="19" y2="12"/>
-                                </svg>
-                            </button>
-                            <button class="icon" aria-label="Voice">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="9" y="3" width="6" height="12" rx="3"/>
-                                    <path d="M5 11a7 7 0 0 0 14 0"/>
-                                    <line x1="12" y1="19" x2="12" y2="22"/>
-                                </svg>
-                            </button>
-                            <button class="icon send disabled" aria-label="Send" disabled>
-                                <svg viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M3.4 20.4l17.45-7.48c.81-.35.81-1.49 0-1.84L3.4 3.6c-.66-.29-1.39.2-1.39.91L2 9.12c0 .5.37.93.87.99L17 12L2.87 13.88c-.5.07-.87.5-.87 1L2.01 19.5c0 .71.73 1.2 1.39.9z"/>
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- TAB 19: Top Right — circle, sheet drops down -->
-<div class="tab-content ecom-tab ecom-tab-right place-tr" data-tab="19">
-            <iframe class="ecom-frame" src="https://www.vegnonveg.com/" title="VegNonVeg Home" loading="eager"></iframe>
-            <button class="host-switch" type="button" data-host="light" aria-label="Switch host">
-                <span class="dot"></span>
-                <span class="host-switch-label">Light host</span>
-                <span aria-hidden="true">⇄</span>
-            </button>
-            <div class="liquid-glass-wrapper search-bar-v0">
-                <div class="liquid-glass-effect"></div>
-                <div class="liquid-glass-tint"></div>
-                <div class="liquid-glass-shine"></div>
-
-                <!-- Search icon shown inside the resting circle -->
-                <div class="search-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="7"/>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                    </svg>
-                </div>
-
-                <div class="ai-sheet">
-                    <div class="ai-header">
-                        <div class="ai-logo" aria-label="AI">
-                            <svg viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M12 1.5l1.7 6.3 6.3 1.7-6.3 1.7-1.7 6.3-1.7-6.3-6.3-1.7 6.3-1.7z"/>
-                            </svg>
-                        </div>
-                        <div class="ai-header-actions">
-                            <button class="ai-header-btn ai-expand" aria-label="Toggle size">
-                                <svg class="ai-expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="14 4 20 4 20 10"/>
-                                    <polyline points="10 20 4 20 4 14"/>
-                                    <line x1="14" y1="10" x2="20" y2="4"/>
-                                    <line x1="10" y1="14" x2="4" y2="20"/>
-                                </svg>
-                                <svg class="ai-collapse-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="14 4 14 10 20 10"/>
-                                    <polyline points="10 20 10 14 4 14"/>
-                                    <line x1="14" y1="10" x2="20" y2="4"/>
-                                    <line x1="10" y1="14" x2="4" y2="20"/>
-                                </svg>
-                            </button>
-                            <button class="ai-header-btn ai-close" aria-label="Close">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                                    <line x1="6" y1="6" x2="18" y2="18"/>
-                                    <line x1="18" y1="6" x2="6" y2="18"/>
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="ai-chips">
-                        <button class="ai-chip">What can you do?</button>
-                        <button class="ai-chip">Explain a concept</button>
-                        <button class="ai-chip">Help me brainstorm</button>
-                    </div>
-                    <div class="ai-chat"></div>
-
-                    <!-- Input row lives INSIDE the sheet for this tab.
-                         JS continues to query input.placeholder + .icon.send
-                         via wrapper.querySelector — those still resolve here
-                         because they're descendants of the wrapper. -->
-                    <div class="sheet-input-row">
-                        <!-- Voice-waves chip — floats above this input row when recording. -->
-                        <div class="voice-waves" aria-hidden="true">
-                            <span></span><span></span><span></span><span></span><span></span>
-                        </div>
-                        <div class="search-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="11" cy="11" r="7"/>
-                                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                            </svg>
-                        </div>
-                        <input class="placeholder" type="text" placeholder="Ask anything...">
-                        <div class="right-icons">
-                            <button class="icon" aria-label="Add">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                                    <line x1="12" y1="5" x2="12" y2="19"/>
-                                    <line x1="5" y1="12" x2="19" y2="12"/>
-                                </svg>
-                            </button>
-                            <button class="icon" aria-label="Voice">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="9" y="3" width="6" height="12" rx="3"/>
-                                    <path d="M5 11a7 7 0 0 0 14 0"/>
-                                    <line x1="12" y1="19" x2="12" y2="22"/>
-                                </svg>
-                            </button>
-                            <button class="icon send disabled" aria-label="Send" disabled>
-                                <svg viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M3.4 20.4l17.45-7.48c.81-.35.81-1.49 0-1.84L3.4 3.6c-.66-.29-1.39.2-1.39.91L2 9.12c0 .5.37.93.87.99L17 12L2.87 13.88c-.5.07-.87.5-.87 1L2.01 19.5c0 .71.73 1.2 1.39.9z"/>
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- TAB 20: Top Center — pill, sheet drops down -->
-<div class="tab-content ecom-tab place-tc" data-tab="20">
-            <iframe class="ecom-frame" src="https://www.vegnonveg.com/" title="VegNonVeg Home" loading="eager"></iframe>
-            <!-- DEMO ONLY: host switcher exercises the luminance detection -->
-            <button class="host-switch" type="button" data-host="light" aria-label="Switch host">
-                <span class="dot"></span>
-                <span class="host-switch-label">Light host</span>
-                <span aria-hidden="true">⇄</span>
-            </button>
-            <div class="liquid-glass-wrapper search-bar-v0">
-                <div class="liquid-glass-effect"></div>
-                <div class="liquid-glass-tint"></div>
-                <div class="liquid-glass-shine"></div>
-                <!-- Voice-waves chip — floats above the bar when recording. -->
-                <div class="voice-waves" aria-hidden="true">
-                    <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-                </div>
-
-                <div class="ai-sheet">
-                    <div class="ai-header">
-                        <div class="ai-logo" aria-label="AI">
-                            <svg viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M12 1.5l1.7 6.3 6.3 1.7-6.3 1.7-1.7 6.3-1.7-6.3-6.3-1.7 6.3-1.7z"/>
-                            </svg>
-                        </div>
-                        <div class="ai-header-actions">
-                            <button class="ai-header-btn ai-expand" aria-label="Toggle size">
-                                <svg class="ai-expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="14 4 20 4 20 10"/>
-                                    <polyline points="10 20 4 20 4 14"/>
-                                    <line x1="14" y1="10" x2="20" y2="4"/>
-                                    <line x1="10" y1="14" x2="4" y2="20"/>
-                                </svg>
-                                <svg class="ai-collapse-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="14 4 14 10 20 10"/>
-                                    <polyline points="10 20 10 14 4 14"/>
-                                    <line x1="14" y1="10" x2="20" y2="4"/>
-                                    <line x1="10" y1="14" x2="4" y2="20"/>
-                                </svg>
-                            </button>
-                            <button class="ai-header-btn ai-close" aria-label="Close">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                                    <line x1="6" y1="6" x2="18" y2="18"/>
-                                    <line x1="18" y1="6" x2="6" y2="18"/>
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="ai-chips">
-                        <button class="ai-chip">What can you do?</button>
-                        <button class="ai-chip">Explain a concept</button>
-                        <button class="ai-chip">Help me brainstorm</button>
-                    </div>
-                    <div class="ai-chat"></div>
-                </div>
-
-                <div class="search-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="7"/>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                    </svg>
-                </div>
-                <span class="exp-hint">Ask anything</span>
-                <input class="placeholder" type="text" placeholder="Ask anything...">
-
-                <div class="right-icons">
-                    <button class="icon" aria-label="Add">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                            <line x1="12" y1="5" x2="12" y2="19"/>
-                            <line x1="5" y1="12" x2="19" y2="12"/>
-                        </svg>
-                    </button>
-                    <button class="icon" aria-label="Voice">
-                        <svg class="voice-mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="9" y="3" width="6" height="12" rx="3"/>
-                            <path d="M5 11a7 7 0 0 0 14 0"/>
-                            <line x1="12" y1="19" x2="12" y2="22"/>
-                        </svg>
-                        <svg class="voice-stop-icon" viewBox="0 0 24 24" fill="currentColor">
-                            <rect x="6" y="6" width="12" height="12" rx="2"/>
-                        </svg>
-                    </button>
-                    <button class="icon send disabled" aria-label="Send" disabled>
-                        <svg viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M3.4 20.4l17.45-7.48c.81-.35.81-1.49 0-1.84L3.4 3.6c-.66-.29-1.39.2-1.39.91L2 9.12c0 .5.37.93.87.99L17 12L2.87 13.88c-.5.07-.87.5-.87 1L2.01 19.5c0 .71.73 1.2 1.39.9z"/>
-                        </svg>
-                    </button>
-                </div>
-                <kbd class="exp-shortcut">⌘ K</kbd>
-            </div>
-        </div>
-
         <!-- TAB 21: Spotlight — centered + dimmed backdrop -->
 <div class="tab-content ecom-tab place-center" data-tab="21">
             <iframe class="ecom-frame" src="https://www.vegnonveg.com/" title="VegNonVeg Home" loading="eager"></iframe>
@@ -2949,14 +2893,29 @@
             </div>
         </div>
 
-        <!-- TAB 23: Fullscreen — viewport takeover -->
-<div class="tab-content ecom-tab ecom-tab-right place-fullscreen" data-tab="23">
+        <!-- TAB 24: Suggestion — right-side circle launcher with a persistent
+             vertical stack of 3 suggestion chips floating above the button.
+             The stack is visible from the start; hovering it fans the chips
+             out so labels are readable. Clicking a chip routes through the
+             existing .ai-chip click handler and opens the chat sheet. -->
+        <div class="tab-content ecom-tab ecom-tab-right place-suggestion" data-tab="24">
             <iframe class="ecom-frame" src="https://www.vegnonveg.com/" title="VegNonVeg Home" loading="eager"></iframe>
             <button class="host-switch" type="button" data-host="light" aria-label="Switch host">
                 <span class="dot"></span>
                 <span class="host-switch-label">Light host</span>
                 <span aria-hidden="true">⇄</span>
             </button>
+
+            <!-- Persistent stacked suggestion chips. Sit outside the wrapper
+                 so they remain visible when the sheet is closed. The chips
+                 still carry .ai-chip so the global click handler picks them
+                 up and pushes their text into the chat for this tab. -->
+            <div class="suggestion-stack" aria-label="Suggestions">
+                <button class="ai-chip">What can you do?</button>
+                <button class="ai-chip">Explain a concept</button>
+                <button class="ai-chip">Help me brainstorm</button>
+            </div>
+
             <div class="liquid-glass-wrapper search-bar-v0">
                 <div class="liquid-glass-effect"></div>
                 <div class="liquid-glass-tint"></div>
@@ -2978,6 +2937,16 @@
                             </svg>
                         </div>
                         <div class="ai-header-actions">
+                            <!-- Restart conversation. Hidden by default;
+                                 only revealed once a chat has started
+                                 (.has-chat on the wrapper drives the
+                                 visibility, see CSS below). -->
+                            <button class="ai-header-btn ai-restart" aria-label="Restart conversation" title="Start a new conversation">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 12a9 9 0 1 0 3-6.7"/>
+                                    <polyline points="3 4 3 9 8 9"/>
+                                </svg>
+                            </button>
                             <button class="ai-header-btn ai-expand" aria-label="Toggle size">
                                 <svg class="ai-expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="14 4 20 4 20 10"/>
@@ -3007,12 +2976,26 @@
                     </div>
                     <div class="ai-chat"></div>
 
-                    <!-- Input row lives INSIDE the sheet for this tab.
-                         JS continues to query input.placeholder + .icon.send
-                         via wrapper.querySelector — those still resolve here
-                         because they're descendants of the wrapper. -->
+                    <!-- Restart confirmation overlay — appears inside the
+                         sheet when the user taps the restart icon. Choosing
+                         "Yes" wipes the chat + quick replies; "No" dismisses. -->
+                    <div class="restart-confirm" role="dialog" aria-modal="true" aria-label="Start a new conversation?" hidden>
+                        <div class="restart-confirm-card">
+                            <p class="restart-confirm-title">Start a new conversation?</p>
+                            <p class="restart-confirm-body">This clears the current chat. You can't undo it.</p>
+                            <div class="restart-confirm-actions">
+                                <button type="button" class="restart-confirm-btn restart-confirm-no">No</button>
+                                <button type="button" class="restart-confirm-btn restart-confirm-yes">Yes</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick-reply chips: populated dynamically each time
+                         the AI replies. Scoped to this tab so it doesn't
+                         affect other widgets. -->
+                    <div class="quick-replies" aria-label="Quick replies"></div>
+
                     <div class="sheet-input-row">
-                        <!-- Voice-waves chip — floats above this input row when recording. -->
                         <div class="voice-waves" aria-hidden="true">
                             <span></span><span></span><span></span><span></span><span></span>
                         </div>
@@ -3223,6 +3206,45 @@
             return "Got it — here's a quick take on that. Want me to go deeper on any part?";
         }
 
+        // Suggestion tab only: contextual quick-reply chips that follow
+        // each AI message. Picks 3 prompts based on the user's last
+        // question so the user can keep the conversation moving without
+        // typing.
+        function getQuickReplies(question) {
+            const q = question.toLowerCase();
+            if (q.includes('what can you do'))
+                return ['Explain a concept', 'Draft an email', 'Help me brainstorm'];
+            if (q.includes('explain') || q.includes('concept'))
+                return ['Make it simpler', 'Show an example', 'Go deeper'];
+            if (q.includes('brainstorm'))
+                return ['Marketing ideas', 'Product names', 'Surprise me'];
+            if (q.includes('draft') || q.includes('email') || q.includes('write'))
+                return ['Make it shorter', 'More formal', 'More friendly'];
+            return ['Tell me more', 'Give an example', 'Summarize this'];
+        }
+
+        // Render the quick-reply chips for the Suggestion tab. Clears any
+        // previous chips so we always show replies tied to the latest turn.
+        function renderQuickReplies(wrapper, userText) {
+            const tab = wrapper.closest('.place-suggestion');
+            if (!tab) return; // suggestion tab only
+            const sheet = wrapper.querySelector('.ai-sheet');
+            const host  = sheet?.querySelector('.quick-replies');
+            if (!host) return;
+            host.innerHTML = '';
+            getQuickReplies(userText).forEach(label => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'quick-reply';
+                btn.textContent = label;
+                // Use the same flow as a typed message — preventing default
+                // on mousedown so the input keeps focus.
+                btn.addEventListener('mousedown', (e) => e.preventDefault());
+                btn.addEventListener('click', () => pushChat(wrapper, label));
+                host.appendChild(btn);
+            });
+        }
+
         // Switch the sheet into chat mode, append the user message, then
         // append an AI response shortly after. Sheet stays open via
         // .has-chat once a chat has been started. In the Experience tab
@@ -3234,6 +3256,11 @@
 
             sheet.classList.add('chatting');
             wrapper.classList.add('has-chat');
+
+            // Suggestion tab: clear stale quick replies as soon as the user
+            // sends a new turn — they'll be repopulated after the AI reply.
+            const quickReplies = sheet.querySelector('.quick-replies');
+            if (quickReplies) quickReplies.innerHTML = '';
 
             const userMsg = document.createElement('div');
             userMsg.className = 'ai-message user';
@@ -3259,6 +3286,17 @@
                 aiMsg.textContent = getAIResponse(userText);
                 chat.appendChild(aiMsg);
                 chat.scrollTop = chat.scrollHeight;
+                // Suggestion tab: drop in fresh quick-reply chips above
+                // the input bar after each AI reply.
+                renderQuickReplies(wrapper, userText);
+                // The quick-replies row claims vertical space inside the
+                // sheet, which shrinks .ai-chat after this scroll. Re-pin
+                // to the bottom on the next frame so the latest AI reply
+                // stays visible (otherwise it can hide behind the chips +
+                // input bar).
+                requestAnimationFrame(() => {
+                    chat.scrollTop = chat.scrollHeight;
+                });
             }, inExperience ? 1000 : 500);
         }
 
@@ -3277,7 +3315,25 @@
         document.querySelectorAll('.ai-chip').forEach(chip => {
             chip.addEventListener('mousedown', (e) => e.preventDefault());
             chip.addEventListener('click', () => {
-                const wrapper = chip.closest('.liquid-glass-wrapper');
+                // Chips inside a wrapper (the standard case) resolve directly.
+                // For chips that live outside the wrapper (e.g. the Suggestion
+                // tab's persistent stack), fall back to the tab's wrapper.
+                const inside = chip.closest('.liquid-glass-wrapper');
+                const wrapper = inside
+                    || chip.closest('.tab-content')?.querySelector('.liquid-glass-wrapper');
+                if (!wrapper) return;
+                // Outside-stack chips don't trigger focus (they're not in
+                // the input flow), so the right-tab CSS keeps the input +
+                // right-icons hidden. Force the wrapper into its active
+                // state so the input row + placeholder become visible.
+                if (!inside) {
+                    wrapper.classList.add('exp-active');
+                    // Drop focus into the now-visible input so the user
+                    // can type a follow-up immediately.
+                    requestAnimationFrame(() => {
+                        wrapper.querySelector('input.placeholder')?.focus();
+                    });
+                }
                 pushChat(wrapper, chip.textContent);
             });
         });
@@ -3317,6 +3373,9 @@
                 sheet.classList.remove('chatting', 'expanded');
                 wrapper.classList.remove('has-chat', 'expanded');
                 chat.innerHTML = '';
+                // Suggestion tab: also wipe lingering quick-reply chips.
+                const quickReplies = sheet.querySelector('.quick-replies');
+                if (quickReplies) quickReplies.innerHTML = '';
                 const input = wrapper.querySelector('input.placeholder');
                 if (input) input.blur();
             });
@@ -3330,6 +3389,45 @@
                 const sheet = btn.closest('.ai-sheet');
                 wrapper.classList.toggle('expanded');
                 sheet.classList.toggle('expanded');
+            });
+        });
+
+        // Restart: open an in-sheet confirmation. Yes wipes the chat
+        // (messages + quick replies) and returns the sheet to its
+        // initial chip-suggestions state. No just dismisses the prompt.
+        // Scoped to the Suggestion tab — only that tab renders the
+        // .ai-restart button + .restart-confirm overlay.
+        document.querySelectorAll('.ai-restart').forEach(btn => {
+            btn.addEventListener('mousedown', (e) => e.preventDefault());
+            btn.addEventListener('click', () => {
+                const sheet = btn.closest('.ai-sheet');
+                const overlay = sheet?.querySelector('.restart-confirm');
+                if (!overlay) return;
+                overlay.setAttribute('data-open', '');
+            });
+        });
+        // Confirm overlay: No just closes; Yes also resets the chat.
+        document.querySelectorAll('.restart-confirm').forEach(overlay => {
+            const wrapper = overlay.closest('.liquid-glass-wrapper');
+            const sheet   = overlay.closest('.ai-sheet');
+            const close = () => overlay.removeAttribute('data-open');
+
+            overlay.querySelector('.restart-confirm-no')?.addEventListener('click', close);
+            overlay.querySelector('.restart-confirm-yes')?.addEventListener('click', () => {
+                const chat = sheet?.querySelector('.ai-chat');
+                const quickReplies = sheet?.querySelector('.quick-replies');
+                if (chat) chat.innerHTML = '';
+                if (quickReplies) quickReplies.innerHTML = '';
+                // Drop chat state so the original suggestion chips return.
+                sheet?.classList.remove('chatting');
+                wrapper?.classList.remove('has-chat');
+                close();
+                // Keep the sheet open so the user can pick a fresh chip.
+                wrapper?.querySelector('input.placeholder')?.focus();
+            });
+            // Click outside the card (on the dim backdrop) also dismisses.
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) close();
             });
         });
 
