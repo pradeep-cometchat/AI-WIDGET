@@ -1884,6 +1884,24 @@
                 0 1px 4px rgba(0, 0, 0, 0.08);
             transform: none;
         }
+        /* Dark host: match the Middle tab's dark ai-chip recipe so the
+           stacked chips read as frosted dark pills (not bright white)
+           against a dark backdrop. The stack sits outside the
+           .liquid-glass-wrapper, so reach it via :has() on the tab. */
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion:has(.liquid-glass-wrapper.widget-dark) .suggestion-stack .ai-chip,
+        .tab-content.ecom-tab.ecom-tab-right.place-suggestion:has(.liquid-glass-wrapper.widget-dark) .suggestion-stack .ai-chip:hover {
+            background:
+                linear-gradient(180deg,
+                    rgba(255, 255, 255, 0.14),
+                    rgba(255, 255, 255, 0.04)),
+                rgba(15, 15, 22, 0.55);
+            color: rgba(255, 255, 255, 0.92);
+            box-shadow:
+                inset 0 0.5px 0 rgba(255, 255, 255, 0.28),
+                0 0 0 1px rgba(200, 205, 220, 0.32),
+                0 6px 16px rgba(0, 0, 0, 0.45);
+        }
+
         /* Stagger the entrance so chips drop in one after the other. */
         .tab-content.ecom-tab.ecom-tab-right.place-suggestion .suggestion-stack .ai-chip:nth-child(1) { animation-delay: 0.00s; }
         .tab-content.ecom-tab.ecom-tab-right.place-suggestion .suggestion-stack .ai-chip:nth-child(2) { animation-delay: 0.07s; }
