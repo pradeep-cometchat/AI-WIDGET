@@ -1798,12 +1798,80 @@
         .tab-content.ecom-tab.place-center .liquid-glass-wrapper {
             top: 42%; bottom: auto; left: 50%;
             transform: translate(-50%, -50%);
+            transition:
+                top 1s cubic-bezier(0.32, 0.72, 0, 1),
+                box-shadow 0.3s ease;
         }
-        .tab-content.ecom-tab.place-center .liquid-glass-wrapper:hover,
-        .tab-content.ecom-tab.place-center .liquid-glass-wrapper:not(.exp-active):hover {
+        .tab-content.ecom-tab.place-center .liquid-glass-wrapper:hover {
             transform: translate(-50%, -50%);
         }
-        .tab-content.ecom-tab.place-center .ai-sheet { top: calc(100% + 14px); bottom: auto; }
+        /* When chat starts, the bar drifts down a touch so the unfolded
+           panel sits comfortably above it in the viewport. */
+        .tab-content.ecom-tab.place-center .liquid-glass-wrapper.has-chat {
+            top: 60%;
+        }
+
+        /* Chips above the bar — natural pre-chat state. */
+        .tab-content.ecom-tab.place-center .ai-sheet {
+            bottom: calc(100% + 14px); top: auto;
+            transform-origin: bottom center;
+        }
+
+        /* SPOTLIGHT UNFOLD (in reverse — upward).
+           The chatting sheet is glued just above the bar. We animate
+           max-height from 0 → final, with overflow hidden, so the
+           panel UNFOLDS from its bottom edge upward — exactly like the
+           macOS Spotlight results panel, but flipped vertically. The
+           bottom edge stays touching the bar so it reads as one
+           continuous surface extending out of the bar. */
+        .tab-content.ecom-tab.place-center .ai-sheet.chatting {
+            bottom: calc(100% + 8px); top: auto;
+            height: 460px;
+            overflow: hidden;
+            transform-origin: bottom center;
+            /* Spotlight-style unfold (in reverse — upward). Runs as soon
+               as `.chatting` is added, so the start/end states don't
+               depend on `.has-chat` timing. clip-path reveals the panel
+               from its bottom edge upward; max-height grows from 0 so
+               the panel takes no layout space until the animation runs.
+               1.0s gentle macOS easing. */
+            animation: spotlightUnfoldUp 1s cubic-bezier(0.32, 0.72, 0, 1) both;
+        }
+        @keyframes spotlightUnfoldUp {
+            0%   { max-height: 0;     opacity: 0; }
+            100% { max-height: 460px; opacity: 1; }
+        }
+        /* Pin chat content to the BOTTOM of the panel so as the panel
+           unfolds upward (max-height growing), the messages ride up
+           with the expanding top edge instead of being clipped off. */
+        .tab-content.ecom-tab.place-center .ai-sheet.chatting {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+        .tab-content.ecom-tab.place-center .ai-sheet.chatting .ai-chat {
+            justify-content: flex-end;
+        }
+
+        /* Spotlight: chips fly UP from below the bar into their row.
+           Each chip starts ~18px lower and faded, then settles up into
+           place with a staggered delay so they read as rising into view
+           (instead of dropping down). Only applies on the pre-chat
+           chips row — once chatting starts, .ai-chips is hidden. */
+        .tab-content.ecom-tab.place-center .liquid-glass-wrapper.exp-active ~ .ai-sheet .ai-chips .ai-chip,
+        .tab-content.ecom-tab.place-center .liquid-glass-wrapper:focus-within ~ .ai-sheet .ai-chips .ai-chip,
+        .tab-content.ecom-tab.place-center .ai-sheet .ai-chips .ai-chip {
+            animation: spotlightChipUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .tab-content.ecom-tab.place-center .ai-sheet .ai-chips .ai-chip:nth-child(1) { animation-delay: 0.04s; }
+        .tab-content.ecom-tab.place-center .ai-sheet .ai-chips .ai-chip:nth-child(2) { animation-delay: 0.11s; }
+        .tab-content.ecom-tab.place-center .ai-sheet .ai-chips .ai-chip:nth-child(3) { animation-delay: 0.18s; }
+        .tab-content.ecom-tab.place-center .ai-sheet .ai-chips .ai-chip:nth-child(4) { animation-delay: 0.25s; }
+        @keyframes spotlightChipUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
         .tab-content.ecom-tab.place-center::before {
             content: '';
             position: fixed; inset: 0;
