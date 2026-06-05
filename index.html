@@ -231,9 +231,13 @@
             gap: 12px;
             cursor: text;
             transition:
-                transform 0.3s ease,
-                box-shadow 0.3s ease,
-                width 0.4s cubic-bezier(0.32, 0.72, 0.16, 1);
+                transform 0.55s cubic-bezier(0.32, 0.72, 0, 1),
+                box-shadow 0.45s ease,
+                width 0.6s cubic-bezier(0.32, 0.72, 0, 1),
+                height 0.6s cubic-bezier(0.32, 0.72, 0, 1),
+                border-radius 0.6s cubic-bezier(0.32, 0.72, 0, 1),
+                padding 0.6s cubic-bezier(0.32, 0.72, 0, 1),
+                gap 0.6s cubic-bezier(0.32, 0.72, 0, 1);
             box-shadow:
                 0 1px 0 rgba(255, 255, 255, 0.6) inset,
                 0 10px 30px rgba(0, 0, 0, 0.14),
@@ -400,10 +404,10 @@
                 0 12px 40px rgba(0, 0, 0, 0.16),
                 0 2px 8px rgba(0, 0, 0, 0.08);
             opacity: 0;
-            transform: translateY(6px);
+            transform: translateY(8px);
             transition:
-                opacity 0.28s ease,
-                transform 0.28s ease,
+                opacity 0.55s cubic-bezier(0.32, 0.72, 0, 1),
+                transform 0.6s cubic-bezier(0.32, 0.72, 0, 1),
                 background 0.4s ease;
             pointer-events: none;
         }
@@ -492,6 +496,8 @@
             gap: 8px;
             flex-wrap: wrap;
             justify-content: flex-start;
+            transition: opacity 0.45s cubic-bezier(0.32, 0.72, 0, 1),
+                        transform 0.45s cubic-bezier(0.32, 0.72, 0, 1);
         }
 
         /* Chat view — appears once a question has been asked */
@@ -593,15 +599,19 @@
             background: rgba(248, 248, 248, 0.80);
         }
 
-        /* Base wrapper styling shared across resting & active */
+        /* Base wrapper styling shared across resting & active.
+           One unified easing + duration for all morph properties so
+           the bar grows/shrinks as a single gentle motion. */
         .ecom-tab .liquid-glass-wrapper {
             animation: expGlowPulse 2.8s ease-in-out infinite;
             transition:
-                width 0.42s cubic-bezier(0.32, 0.72, 0.16, 1),
-                height 0.42s cubic-bezier(0.32, 0.72, 0.16, 1),
-                padding 0.42s cubic-bezier(0.32, 0.72, 0.16, 1),
-                border-radius 0.42s cubic-bezier(0.32, 0.72, 0.16, 1),
-                transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+                width         0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                height        0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                padding       0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                border-radius 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                gap           0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                transform     0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow    0.45s ease;
         }
 
         /* Resting pill dimensions */
@@ -1798,9 +1808,19 @@
         .tab-content.ecom-tab.place-center .liquid-glass-wrapper {
             top: 42%; bottom: auto; left: 50%;
             transform: translate(-50%, -50%);
+            /* Carry forward the smooth morph transitions from the base
+               .ecom-tab .liquid-glass-wrapper rule (this selector wins
+               on specificity and would otherwise drop them), plus the
+               Spotlight-only `top` slide. All on one gentle easing. */
             transition:
-                top 1s cubic-bezier(0.32, 0.72, 0, 1),
-                box-shadow 0.3s ease;
+                width         0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                height        0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                padding       0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                border-radius 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                gap           0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                top           1s    cubic-bezier(0.22, 1, 0.36, 1),
+                transform     0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow    0.45s ease;
         }
         .tab-content.ecom-tab.place-center .liquid-glass-wrapper:hover {
             transform: translate(-50%, -50%);
@@ -1841,6 +1861,15 @@
             0%   { max-height: 0;     opacity: 0; }
             100% { max-height: 460px; opacity: 1; }
         }
+        /* Reverse unfold — the panel folds DOWN back into the bar.
+           Overrides the open keyframe while .closing is on the sheet. */
+        .tab-content.ecom-tab.place-center .ai-sheet.chatting.closing {
+            animation: spotlightFoldDown 1s cubic-bezier(0.32, 0.72, 0, 1) both;
+        }
+        @keyframes spotlightFoldDown {
+            0%   { max-height: 460px; opacity: 1; }
+            100% { max-height: 0;     opacity: 0; }
+        }
         /* Pin chat content to the BOTTOM of the panel so as the panel
            unfolds upward (max-height growing), the messages ride up
            with the expanding top edge instead of being clipped off. */
@@ -1853,23 +1882,30 @@
             justify-content: flex-end;
         }
 
-        /* Spotlight: chips fly UP from below the bar into their row.
-           Each chip starts ~18px lower and faded, then settles up into
-           place with a staggered delay so they read as rising into view
-           (instead of dropping down). Only applies on the pre-chat
-           chips row — once chatting starts, .ai-chips is hidden. */
-        .tab-content.ecom-tab.place-center .liquid-glass-wrapper.exp-active ~ .ai-sheet .ai-chips .ai-chip,
-        .tab-content.ecom-tab.place-center .liquid-glass-wrapper:focus-within ~ .ai-sheet .ai-chips .ai-chip,
+        /* Spotlight: chips start hidden, then rise UP from below in a
+           staggered sequence once the bar has finished expanding.
+           - Sheet opacity is held at 0 until exp-active is added.
+           - Each chip starts faded + translated down, then animates up
+             into place with a delay that begins AFTER the bar morph
+             (~0.45s) so the chips appear as a separate, deliberate
+             entrance — not riding along with the bar resize. */
         .tab-content.ecom-tab.place-center .ai-sheet .ai-chips .ai-chip {
-            animation: spotlightChipUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+            opacity: 0;
+            transform: translateY(16px);
+            transition:
+                opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .tab-content.ecom-tab.place-center .ai-sheet .ai-chips .ai-chip:nth-child(1) { animation-delay: 0.04s; }
-        .tab-content.ecom-tab.place-center .ai-sheet .ai-chips .ai-chip:nth-child(2) { animation-delay: 0.11s; }
-        .tab-content.ecom-tab.place-center .ai-sheet .ai-chips .ai-chip:nth-child(3) { animation-delay: 0.18s; }
-        .tab-content.ecom-tab.place-center .ai-sheet .ai-chips .ai-chip:nth-child(4) { animation-delay: 0.25s; }
-        @keyframes spotlightChipUp {
-            from { opacity: 0; transform: translateY(18px); }
-            to   { opacity: 1; transform: translateY(0); }
+        .tab-content.ecom-tab.place-center .liquid-glass-wrapper.exp-active .ai-sheet .ai-chips .ai-chip,
+        .tab-content.ecom-tab.place-center .liquid-glass-wrapper:focus-within .ai-sheet .ai-chips .ai-chip {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* All chips animate together (no stagger) for a clean direct
+           entrance after the bar finishes expanding. */
+        .tab-content.ecom-tab.place-center .liquid-glass-wrapper.exp-active .ai-sheet .ai-chips .ai-chip,
+        .tab-content.ecom-tab.place-center .liquid-glass-wrapper:focus-within .ai-sheet .ai-chips .ai-chip {
+            transition-delay: 0.35s;
         }
 
         .tab-content.ecom-tab.place-center::before {
@@ -3456,6 +3492,28 @@
                 const wrapper = btn.closest('.liquid-glass-wrapper');
                 const sheet = wrapper.querySelector('.ai-sheet');
                 const chat = sheet.querySelector('.ai-chat');
+                // Spotlight tab: run the reverse-unfold first (chat folds
+                // DOWN into the bar, bar rises back to center), then
+                // strip the chatting/has-chat classes once it finishes.
+                const tab = wrapper.closest('.tab-content');
+                const isSpotlight = tab && tab.classList.contains('place-center');
+                if (isSpotlight && sheet.classList.contains('chatting')) {
+                    sheet.classList.add('closing');
+                    wrapper.classList.add('closing');
+                    // Drop has-chat so the bar starts gliding back up
+                    // in parallel with the fold-down (same 1s duration).
+                    wrapper.classList.remove('has-chat', 'expanded');
+                    const input = wrapper.querySelector('input.placeholder');
+                    if (input) input.blur();
+                    window.setTimeout(() => {
+                        sheet.classList.remove('chatting', 'expanded', 'closing');
+                        wrapper.classList.remove('closing');
+                        chat.innerHTML = '';
+                        const qr = sheet.querySelector('.quick-replies');
+                        if (qr) qr.innerHTML = '';
+                    }, 1000);
+                    return;
+                }
                 sheet.classList.remove('chatting', 'expanded');
                 wrapper.classList.remove('has-chat', 'expanded');
                 chat.innerHTML = '';
