@@ -1870,16 +1870,15 @@
             0%   { max-height: 460px; opacity: 1; }
             100% { max-height: 0;     opacity: 0; }
         }
-        /* Pin chat content to the BOTTOM of the panel so as the panel
-           unfolds upward (max-height growing), the messages ride up
-           with the expanding top edge instead of being clipped off. */
+        /* Messages flow from the TOP of the chat panel like the other
+           tabs. The header sits at the top, chat content below it. */
         .tab-content.ecom-tab.place-center .ai-sheet.chatting {
             display: flex;
             flex-direction: column;
-            justify-content: flex-end;
+            justify-content: flex-start;
         }
         .tab-content.ecom-tab.place-center .ai-sheet.chatting .ai-chat {
-            justify-content: flex-end;
+            justify-content: flex-start;
         }
 
         /* Spotlight: chips start hidden, then rise UP from below in a
